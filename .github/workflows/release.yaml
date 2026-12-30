@@ -70,5 +70,16 @@ jobs:
           args: release --clean
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          HOMEBREW_TAP_GITHUB_TOKEN: ${{ secrets.HOMEBREW_TAP_GITHUB_TOKEN }}
 
+  update-homebrew:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger homebrew cask update
+        run: |
+          gh workflow run update-cask.yml \
+            -R owenrumney/homebrew-tools \
+            -f project_name=lazytrivy \
+            -f version="${GITHUB_REF_NAME#v}"
+        env:
+          GH_TOKEN: ${{ secrets.HOMEBREW_TAP_GITHUB_TOKEN }}
